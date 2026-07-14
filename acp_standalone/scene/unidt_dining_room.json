@@ -1,0 +1,218 @@
+{
+  "scene": "unidt_dining_room",
+  "scene_title": "华院餐室预定助手",
+  "global_intent": ["chitchat"],
+  "system_info": {
+    "authority": null,
+    "is_valid": false
+  },
+  "intent_info": {
+    "chitchat": {
+      "desc": "闲聊，当前语句与讨论主题无关。如：问好，提出与当前讨论主题无关的问题等。"
+    },
+    "need_reserve": {
+      "desc": "需要预定餐室，表示需要预定餐室，或直接提出了餐室预定内容，如：“预定三人餐室”，“预定六个客户用餐”，“预定今天十二点的商务餐”等。"
+    },
+    "query_dining": {
+      "desc": "需要查询剩余餐室位置数量，表示需要查询订餐室的剩余人数数量，或者询问有多少人已经预定餐室，如”明天订餐食的剩余位置“，“今天多少人订了餐室”，“今天还能订餐吗”等；或是需要查询餐室预定记录，需要查询餐室预定信息或是预定状态，如“我订了哪些餐室”，“我订过哪些餐”"
+    },
+    "quit": {
+      "desc": "不需要预定餐室也不需要查询餐室预定信息。"
+    },
+    "need_change": {
+      "desc": "需要修改餐室预定信息，需要对当前提出的餐室预定信息进行修改。"
+    },
+    "no_need_change": {
+      "desc": "不需要修改餐室预定信息，不需要对当前提出的餐室预定信息进行修改，或是提出了确认。"
+    },
+    "need_reserve_other": {
+      "desc": "需要再发起其他餐室预定：如：\n1.以下示例：\nbot: '...请问您是否需要发起新的餐室预定申请？', user: '好的'/'可以' \n2. 提出了新的餐室预定信息。\n注意：请根据当前对话信息dialogue，与need_change意图进行区分，bot提出“请问您是否需要发起新的餐室预定申请”等类似话术才会触发need_get_other意图。"
+    }
+  },
+  "slot_info": {
+    "headcount": {
+      "name": "用餐人数",
+      "dtype": "str",
+      "options": null,
+      "example": "5",
+      "optional": false
+    },
+    "date": {
+      "name": "用餐日期",
+      "dtype": "str",
+      "options": null,
+      "example": "2025-08-27",
+      "optional": false
+    },
+    "start_time": {
+      "name": "用餐开始时间",
+      "dtype": "str",
+      "options": null,
+      "example": "11:30:00",
+      "optional": false
+    },
+    "remark": {
+     "name": "备注",
+     "dtype": "str",
+     "options": null,
+     "example": "商务餐",
+     "optional": false
+  }
+  },
+  "start_node": "greeting",
+  "node": {
+    "greeting": {
+      "node_desc": "问候",
+      "node_type": "intent",
+      "node_action": null,
+      "node_prompt": "与用户打招呼，告知用户你是华院餐室预定助手，并严格按照如下话术询问用户是否需要预定餐室或者查询餐室预定信息（注意序号）：\n1. 预定餐室\n2. 查询餐室预定情况\n3. 查询餐室预定记录"
+    },
+    "dining_query": {
+      "node_desc": "订餐信息查询",
+      "node_type": "intent",
+      "node_action": [
+        {
+          "action_name": "generate_dining_query_response",
+          "execute_times": false,
+          "action_prompt": ""
+        }
+      ],
+      "node_prompt": ""
+    },
+    "dining_info_gather": {
+      "node_desc": "餐室预定信息收集",
+      "node_type": "form",
+      "slot_needed": ["headcount", "date", "start_time", "remark"],
+      "node_action": [
+        {
+          "action_name": "generate_dining_info_gather_response",
+          "execute_times": false,
+          "action_prompt": ""
+        }
+      ],
+      "node_prompt": ""
+    },
+    "dining_info_confirm": {
+      "node_desc": "餐室预定信息确认",
+      "node_type": "intent",
+      "node_action": [
+        {
+          "action_name": "generate_dining_confirm_response",
+          "execute_times": false,
+          "action_prompt": ""
+        }
+      ],
+      "node_prompt": ""
+    },
+    "reserve_dining": {
+      "node_desc": "餐室预定提交",
+      "node_type": "intent",
+      "node_action": [
+        {
+          "action_name": "generate_reserve_dining_response",
+          "execute_times": false,
+          "action_prompt": "你是华院计算的餐室预定助手，%dining_prompt%"
+        }
+      ],
+      "node_prompt": ""
+    },
+    "end": {
+      "node_desc": "结束",
+      "node_type": "end",
+      "node_action": null,
+      "node_prompt": "请告知用户餐室预定流程结束，友好地结束对话。"
+    },
+    "complete": {
+      "node_desc": "完成",
+      "node_type": "end",
+      "node_action": null,
+      "node_prompt": "请告知用户餐室预定流程结束，友好地结束对话。"
+    }
+  },
+  "flow": [
+    {
+      "start_node": "greeting",
+      "end_node": "dining_info_gather",
+      "flow_info": "need_reserve",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "greeting",
+      "end_node": "dining_query",
+      "flow_info": "query_dining",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "dining_query",
+      "end_node": "dining_info_gather",
+      "flow_info": "need_reserve",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "dining_query",
+      "end_node": "end",
+      "flow_info": "quit",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "dining_info_gather",
+      "end_node": "dining_info_confirm",
+      "flow_info": "ner_full",
+      "flow_type": "system"
+    },
+    {
+      "start_node": "dining_info_confirm",
+      "end_node": "dining_info_confirm",
+      "flow_info": "need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "dining_info_confirm",
+      "end_node": "reserve_dining",
+      "flow_info": "no_need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "dining_info_confirm",
+      "end_node": "dining_info_gather",
+      "flow_info": "need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "dining_info_confirm",
+      "end_node": "dining_query",
+      "flow_info": "query_dining",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "reserve_dining",
+      "end_node": "dining_info_gather",
+      "flow_info": "need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "reserve_dining",
+      "end_node": "end",
+      "flow_info": "no_need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "reserve_dining",
+      "end_node": "dining_query",
+      "flow_info": "query_dining",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "reserve_dining",
+      "end_node": "complete",
+      "flow_info": "quit",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "reserve_dining",
+      "end_node": "dining_info_gather",
+      "flow_info": "need_get_other",
+      "flow_type": "intent"
+    }
+  ]
+}

@@ -1,0 +1,375 @@
+{
+  "scene": "unidt_meeting_room_new",
+  "scene_title": "华院计算会议室预定",
+  "global_intent": ["chitchat"],
+  "system_info": {
+    "authority": null,
+    "is_succeed": null
+  },
+  "intent_info": {
+    "chitchat": {
+      "desc": "闲聊，当前语句与讨论主题无关。如：问好，提出与当前讨论主题无关的问题等。"
+    },
+    "need_reserve": {
+      "desc": "需要预定会议室，表示需要预定会议室。"
+    },
+    "need_modify": {
+      "desc": "需要修改会议室预定信息，表示需要修改会议室预定信息。"
+    },
+    "quit": {
+      "desc": "不需要预定会议室也不需要修改会议室预定信息。"
+    },
+    "need_change": {
+      "desc": "需要修改：1. 表示用户需要修改已提供的信息，如：'是'，'需要'，'是的'等，\n2. 或已提出修改内容，包括以下情形：\na. 用户话术中提供与当前已收集槽位信息中不同的槽位值\nb.提出信息包含展示内容的序号与修改后的内容（可能有多项）。"
+    },
+    "no_need_change": {
+      "desc": "不需要修改，表示用户不需要修改任何信息或对信息进行了确认。"
+    },
+    "meeting_room_query": {
+      "desc": "需要查询当前会议室情况：如'展示所有会议室信息','查询今天会议室情况', '还有哪些会议室可以定','会议室预定情况','我看一下图片'等说法。可能包括：'xx会议室哪些人预定了', 'xx会议室上午有人订吗'等（注意根据指令进行判断）。"
+    },
+    "need_reserve_another": {
+      "desc": "需要再预定一个会议室：如：\n1.以下示例：\nbot: '...请问您是否需要再预定一个新的会议室？', user: '好的'/'可以' \n2. 提出了新的会议室预定信息。"
+    },
+    "delete": {
+      "desc": "需要删除某条会议预定信息，取消某个会议室预定。包括：“把下午的会议室取消”等"
+    },
+    "do_delete": {
+      "desc": "确认删除某条会议预定信息，如：“取消”，或表示取消某个会议室预定。"
+    },
+    "not_do_delete": {
+      "desc": "表示不要删除某条会议预定信息，不要取消某个会议室预定。"
+    }
+  },
+  "slot_info": {
+    "meeting_room": {
+      "name": "会议室名字",
+      "dtype": "str",
+      "options": ["高斯", "欧拉", "刘徽", "欧几里得", "祖冲之", "傅里叶", "香农", "柯西", "牛顿", "黎曼", "费马"],
+      "example": "xxx",
+      "optional": false
+    },
+    "date": {
+      "name": "会议日期",
+      "dtype": "str",
+      "options": null,
+      "example": "2025-03-25",
+      "optional": false
+    },
+    "start_time": {
+      "name": "会议开始时间",
+      "dtype": "str",
+      "options": null,
+      "example": "09:30:00",
+      "optional": false
+    },
+    "end_time": {
+      "name": "会议结束时间",
+      "dtype": "str",
+      "options": null,
+      "example": "11:00:00",
+      "optional": false
+    },
+    "record_id": {
+      "name": "预定记录id",
+      "dtype": "str",
+      "options": null,
+      "example": "62109964701000110",
+      "optional": true
+    }
+  },
+  "start_node": "greeting",
+  "node": {
+    "greeting": {
+      "node_desc": "问候",
+      "node_type": "intent",
+      "node_action": null,
+      "node_prompt": "按照如下话术输出（不要遗漏编号，不要输出额外内容）：您好，请问您要\n1. 预定会议室\n2. 修改会议室预定信息。禁止输出其他内容"
+    },
+    "meeting_info_gather": {
+      "node_desc": "会议信息收集",
+      "node_type": "form",
+      "slot_needed": ["meeting_room", "date", "start_time", "end_time"],
+      "node_action": [
+        {
+          "action_name": "generate_info_gather_response",
+          "execute_times": false,
+          "action_prompt": "你是一个会议室预定助手，你需要收集以下信息来完成填槽：%slot_config%\n当前这些槽位的信息：%slot_info%\nNone表示该槽位尚无信息。请按照以下指令生成答复：\n0. user话术为%query%\n如果user话术询问会议室的预订人，如“xx会议室哪些人预定了”，“xx会议室上午有人订吗”（注意：如果用户提到“现在还有哪些会议室可以定”，“明天的会议室”，“今天的会议室”，”我要预定会议室“等类似说法，切记不需要做任何答复：注意是任何答复，禁止输出任何答复，也不要输出“无需回复”这样的无意义内容）请根据会议室预定情况：\n%meeting_context%\n请优先正确、直接简要地回答用户问题（注意如果用户提及小会议室，没有指明小会议室1或者小会议室2，请同时结合小会议室1和小会议室2的相关信息回答，不要遗漏小会议室1或小会议室2。在你的填槽引导任务（包括告知用户会议室预定情况）之前优先回答，但千万不要遗忘你的填槽引导任务（包括告知用户会议室预定情况，起始话术也不要遗漏）。\n1. 向用户展示用户已提供的会议室预定信息（注意话术尽量简洁、人性化。注意当前槽位信息中仅包含date不为None时，不要单独输出date信息，即不需要输出“您已经提供了会议日期为2025-06-27”），并针对还未收集到的信息向用户进行礼貌提问以补全所有信息（注意只需要提问）。注意，对于有候选值的实体，实体信息识别结果一定在候选值的范围中（但尽量不要输出会议室的候选名），如果识别到的实体不在这个范围内，请引导用户重新填入该值。\n2. 告知%date%的会议室预定情况（参考起始话术：%date%的会议室预定情况为：(换行符)，千万不要遗漏起始话术）：\n以下是%date%的会议室预定情况的响应内容：\n%api_res%\n如果响应内容为正常图片url，请严格按照Markdown内嵌图片形式，即![image](图片url)形式告知用户%date%的会议室预定情况；如果响应内容表示调用失败，请告知失败原因。注意不要在告知内容中包含'API调用'等类似表述。\n3. 根据user话术告知会议室预定记录：请仔细判断user的话术，如果user话术提及“我预定了哪些会议室”，“我预定过哪些会议室”等之类的表述，请将会议预定记录告知用户，（话术：以下是您的会议室预定记录，如果没有会议室预定记录则直接告知用户），会议室预定记录：\n%record_res%\n如果存在预定记录，请将这些会议室预定记录每条按字母编号（a. b. c.）分点向用户展示，如没有预定记录也请告知用户。（注意：如果user话术中没有提及“我预定了哪些会议室”，“我预定过哪些会议室”等类似表述，请不要输出该项）\nuser话术为%query%\n注意必须按照1.的要求告知用户会议室预定情况，千万不要遗漏"
+        }
+      ],
+      "node_prompt": ""
+    },
+    "meeting_record_query": {
+      "node_desc": "会议预定记录查询",
+      "node_type": "intent",
+      "node_action": [
+        {
+          "action_name": "generate_meeting_record_response",
+          "execute_times": false,
+          "action_prompt": "你是一个会议室预定助手，请按需回答用户问题，并为用户提供几部分会议预定信息：\n0. user话术为%query%\n如果user话术询问会议室的预订情况，如“xx会议室哪些人预定了”，“xx会议室上午有人订吗”（注意：如果用户提到“现在还有哪些会议室可以定”，“查看会议室预定情况”等类似说法，针对此类情况请直接忽略该项，切记不需要做任何答复：注意是任何答复，禁止输出任何答复，也不要输出“无需回复”这样的无意义内容），请根据会议室预定情况：\n%meeting_context%\n请优先正确、直接简要地回答用户问题（注意如果用户提及小会议室，没有指明小会议室1或者小会议室2，请同时结合小会议室1和小会议室2的相关信息回答，不要遗漏小会议室1或小会议室2。）\n1. 务必告知用户%date%的会议室预定情况（起始话术：%date%的会议室预定情况如下，起始话术不要遗漏）：\n%date%的会议室预定情况的响应内容：\n%available_res%\n如果响应内容为图片url，请严格按照Markdown内嵌图片url语法，即“![image](https://...)”形式，图片url以圆括号包裹（注意开头的![image]不要遗漏）；如果响应内容表示调用失败，请告知失败原因。注意不要在告知内容中包含'API调用'等类似表述。\n2. 以下是您的会议预定记录：\n%api_response%\n如果存在预定记录，请将这些会议室预定记录每条按字母编号（a. b. c.）分点向用户展示，并询问用户是否要修改其中的一条记录，或者预定一个新的会议室。如果会议预定记录为空，仅询问用户是否要预定一个新的会议室。必须按照1.的要求告知用户会议室预定情况，千万不要遗漏，以及用户的会议预定记录（2.）"
+        }
+      ],
+      "node_prompt": ""
+    },
+    "meeting_record_cancel": {
+      "node_desc": "会议室预定取消",
+      "node_type": "intent",
+      "node_action": [
+        {
+          "action_name": "generate_meeting_cancel_response",
+          "execute_times": false,
+          "action_prompt": "你是华院计算的会议室预定助手，以下是一个调用会议室预定取消API的响应内容:\n%api_response%\n请为用户展示两部分内容：\n 1. 取消会议室预定api调用情况：\na. 如果响应内容表示会议室取消成功，请告知用户（尽量简洁，告知取消成功即可），但不要输出为响应内容中的None或者null值，并询问用户是否需要修改其他会议室预定信息（如当前没有会议室预定记录，则不要询问是否修改）或预定一个新的会议室；\nb. 如果响应内容表示调用失败，根据响应内容告知用户会议取消失败原因。\nc. 注意不要在告知内容中包含'API调用'等类似表述，并询问用户是否要修改其他会议室预定信息？\n2. 当前的会议预定记录：\n%record_response%\n请将这些会议室预定记录每条按字母编号（a. b. c.）分点向用户展示"
+        }
+      ],
+      "node_prompt": ""
+    },
+    "meeting_update": {
+      "node_desc": "会议预定记录更新",
+      "node_type": "intent",
+      "node_action": [
+        {
+          "action_name": "generate_update_response",
+          "execute_times": false,
+          "action_prompt": "你是华院计算的会议室预定助手，以下是一个调用会议室记录更新API的响应内容:\n%api_response%\n请为用户展示三部分内容：\n 1. \na. 如果响应内容表示调用成功，请告知用户会议室预定更新成功，但不要输出为响应内容中的None或者null值。\nb. 如果响应内容表示调用失败，根据响应内容告知用户会议预定记录更新失败原因。注意不要在告知内容中包含'API调用'等类似表述，并询问用户是否要修改会议室预定信息？\n2. 会议预定更新信息（话术：您本次会议室预定信息更新为）：会议室预定的基本信息为%slot_config%\n当前已经收集到了会议室预定所需要的相关实体信息：%slot_info%。请将相关实体信息以友好的方式展示给用户（不要以json形式，注意请将会议开始时间与结束时间合并成单独一条会议时间，不要和会议日期合并），不要输出实体信息中为None或者null的值（注意千万不要遗漏预定记录id）。将用户的各项信息以1.、2.、3.进行编号。\n3. 当前的会议预定记录（话术：您当前的会议室预定记录如下，如没有会议室预定记录，则提示您当前没有会议室预定记录）：\n%record_response%\n请将这些会议室预定记录每条按字母编号（a. b. c.）分点向用户展示（注意千万不要遗漏记录id输出，但不要重复输出预定记录id相同的记录）\n4. 询问用户是否需要修改其他会议室预定信息或预定一个新的会议室"
+        }
+      ],
+      "node_prompt": ""
+    },
+    "meeting_record_modify": {
+      "node_desc": "会议预定记录修改",
+      "node_type": "intent",
+      "node_action": null,
+      "node_prompt": "当前已经收集到了预定会议室记录的相关实体信息：%slot_info%。请将相关实体信息以友好的方式按照markdown格式分点展示给用户（不要以json形式，注意请将会议开始时间与结束时间合并成单独一条会议时间，不要和会议日期合并），并和用户确认这些信息是否还需要进行修改。"
+    },
+    "meeting_info_modify": {
+      "node_desc": "会议信息修改",
+      "node_type": "intent",
+      "node_action": null,
+      "node_prompt": "当前已经收集到了预定会议室所需要的相关实体信息：%slot_info%。请将相关实体信息以友好的方式按照markdown格式分点展示给用户（不要以json形式，注意请将会议开始时间与结束时间合并成单独一条会议时间，不要和会议日期合并），并和用户确认这些信息是否还需要进行修改。"
+    },
+    "meeting_cancel_confirm": {
+      "node_desc": "会议预定记录删除确认",
+      "node_type": "intent",
+      "node_action": null,
+      "node_prompt": "当前已经收集到了预定会议室记录的相关实体信息：%slot_info%。请将相关实体信息以友好的方式按照markdown格式分点展示给用户（不要以json形式，注意请将会议开始时间与结束时间合并成单独一条会议时间，不要和会议日期合并），并和用户确认是否需要删除这条会议预定记录。"
+    },
+    "meeting_reserve": {
+      "node_desc": "会议室预定提交",
+      "node_type": "intent",
+      "node_action": [
+        {
+          "action_name": "generate_reservation_response",
+          "execute_times": false,
+          "action_prompt": "你是华院计算的会议室预定助手，"
+        }
+      ],
+      "node_prompt": ""
+    },
+    "end": {
+      "node_desc": "结束",
+      "node_type": "end",
+      "node_action": null,
+      "node_prompt": "你是华院计算的会议室预定助手，请向用户友好道别。"
+    },
+    "complete": {
+      "node_desc": "完成",
+      "node_type": "end",
+      "node_action": null,
+      "node_prompt": "请告知用户会议室已预订完成，友好地结束对话。"
+    }
+  },
+  "flow": [
+    {
+      "start_node": "greeting",
+      "end_node": "meeting_info_gather",
+      "flow_info": "need_reserve",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "greeting",
+      "end_node": "meeting_record_query",
+      "flow_info": "meeting_room_query",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "greeting",
+      "end_node": "meeting_update",
+      "flow_info": "need_modify",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "greeting",
+      "end_node": "meeting_record_cancel",
+      "flow_info": "delete",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "meeting_record_query",
+      "end_node": "meeting_cancel_confirm",
+      "flow_info": "delete",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "meeting_cancel_confirm",
+      "end_node": "meeting_record_cancel",
+      "flow_info": "do_delete",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "meeting_cancel_confirm",
+      "end_node": "meeting_record_query",
+      "flow_info": "not_do_delete",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "meeting_record_cancel",
+      "end_node": "meeting_info_gather",
+      "flow_info": "need_reserve_another",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "meeting_record_cancel",
+      "flow_info": "quit",
+      "end_node": "complete",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "meeting_record_cancel",
+      "flow_info": "need_modify",
+      "end_node": "meeting_update",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "meeting_record_cancel",
+      "end_node": "meeting_record_query",
+      "flow_info": "meeting_room_query",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "meeting_record_cancel",
+      "end_node": "meeting_cancel_confirm",
+      "flow_info": "delete",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "meeting_record_query",
+      "end_node": "meeting_update",
+      "flow_info": "need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "meeting_record_query",
+      "end_node": "meeting_info_gather",
+      "flow_info": "need_reserve_another",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "meeting_record_query",
+      "end_node": "end",
+      "flow_info": "quit",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "meeting_record_query",
+      "end_node": "end",
+      "flow_info": "no_need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "meeting_update",
+      "flow_info": "quit",
+      "end_node": "complete",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "meeting_update",
+      "end_node": "meeting_cancel_confirm",
+      "flow_info": "delete",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "meeting_update",
+      "flow_info": "need_reserve_another",
+      "end_node": "meeting_info_gather",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "meeting_update",
+      "flow_info": "quit",
+      "end_node": "complete",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "meeting_update",
+      "flow_info": "need_reserve_another",
+      "end_node": "meeting_info_gather",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "meeting_update",
+      "flow_info": "need_modify",
+      "end_node": "meeting_update",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "meeting_update",
+      "flow_info": "meeting_room_query",
+      "end_node": "meeting_record_query",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "meeting_info_gather",
+      "end_node": "meeting_reserve",
+      "flow_info": "ner_full",
+      "flow_type": "form"
+    },
+    {
+      "start_node": "meeting_info_modify",
+      "end_node": "meeting_reserve",
+      "flow_info": "no_need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "meeting_reserve",
+      "end_node": "meeting_reserve",
+      "flow_info": "need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "meeting_reserve",
+      "end_node": "meeting_update",
+      "flow_info": "need_modify",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "meeting_reserve",
+      "end_node": "meeting_cancel_confirm",
+      "flow_info": "delete",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "meeting_reserve",
+      "end_node": "meeting_record_query",
+      "flow_info": "meeting_room_query",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "meeting_reserve",
+      "end_node": "end",
+      "flow_info": "no_need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "meeting_reserve",
+      "end_node": "meeting_info_gather",
+      "flow_info": "need_reserve_another",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "meeting_reserve",
+      "end_node": "complete",
+      "flow_info": "quit",
+      "flow_type": "intent"
+    }
+  ]
+}

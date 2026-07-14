@@ -1,0 +1,37 @@
+# Compiled python files
+*.pyc
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
+
+# IDE files
+.idea/
+.vscode/
+*.pydevproject
+*.project
+*.cproject
+*.sln
+*.suo
+*.xcworkspace
+*.swp
+*~.nib
+
+# Other
+*.log
+*.sqlite3
+*.db
+*.bak
+*.pyo
+*.orig
+*~
+.DS_Store
+Thumbs.db
+*.csv
+*.xlsx

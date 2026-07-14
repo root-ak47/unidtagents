@@ -1,0 +1,209 @@
+{
+  "scene": "mfl_test",
+  "scene_title": "盈聚‧天下壽險計劃保费及保单价值计算",
+  "global_intent": ["chitchat"],
+  "system_info": {
+    "calculate_succeed": null
+  },
+  "intent_info": {
+    "chitchat": {
+      "desc": "闲聊，当前语句与讨论主题无关。如：问好，提出与当前讨论主题无关的问题等。"
+    },
+    "need_calculate": {
+      "desc": "需要计算保费及保单价值，用户提问话术表示肯定，表示需要计算保费，如：'好的'，'好'，'可以', '是的', '是'等；或是直接提供了保费计算的相关信息，如，提供了保险产品信息，提供了用户信息（如年龄、性别、吸烟情况、居住情况、身份情况）等。"
+    },
+    "no_need_calculate": {
+      "desc": "不需要计算保费及保单价值，表示不需要计算保费及保单价值"
+    },
+    "need_change": {
+      "desc": "需要修改，表示用户需要修改已提供的信息，如：'是'，'需要'，'是的'等，或已提出修改内容(或用户话术中提供与当前已收集槽位信息中不同的槽位值)"
+    },
+    "no_need_change": {
+      "desc": "不需要修改，表示用户不需要修改任何信息或对信息进行了确认，如'否'等"
+    }
+  },
+  "slot_info": {
+    "dateOfBirth": {
+      "name": "出生日期",
+      "dtype": "str",
+      "options": null,
+      "example": "1994-10-15",
+      "optional": false
+    },
+    "gender": {
+      "name": "性别",
+      "dtype": "str",
+      "options": ["M", "F"],
+      "example": "F",
+      "optional": false
+    },
+    "smoker": {
+      "name": "是否吸烟",
+      "dtype": "str",
+      "options": ["yes", "no"],
+      "example": "no",
+      "optional": false
+    },
+    "planCode": {
+      "name": "保险计划代码",
+      "dtype": "str",
+      "options": null,
+      "example": "MFA2",
+      "default": "MFA2",
+      "optional": false
+    },
+    "planName": {
+      "name": "保险计划名",
+      "dtype": "str",
+      "options": ["盈聚‧天下壽險計劃"],
+      "example": "盈聚‧天下壽險計劃",
+      "default": "盈聚‧天下壽險計劃",
+      "optional": false
+    },
+    "currency": {
+      "name": "保额货币",
+      "dtype": "str",
+      "options": ["HKD", "USD", "RMB", "GBP", "AUD", "SGD", "EUR"],
+      "example": "USD",
+      "optional": false
+    },
+    "notionalAmount": {
+      "name": "名义金额",
+      "dtype": "str",
+      "options": null,
+      "example": "100000",
+      "optional": false
+    },
+    "premiumTerm": {
+      "name": "保费年期",
+      "dtype": "str",
+      "options": ["1", "2", "3", "5", "10", "18"],
+      "example": "5",
+      "optional": false
+    },
+    "needWithdrawal": {
+      "name": "是否需要提款",
+      "dtype": "str",
+      "options": ["yes", "no"],
+      "example": "no",
+      "optional": false
+    },
+    "fromTerm": {
+      "name": "提取开始年期",
+      "dtype": "str",
+      "options": null,
+      "example": "2",
+      "optional": true
+    },
+    "toTerm": {
+      "name": "提取结束年期",
+      "dtype": "str",
+      "options": null,
+      "example": "23",
+      "optional": true
+    },
+    "withdrawalAmount": {
+      "name": "每年提取金额",
+      "dtype": "str",
+      "options": null,
+      "example": "100000",
+      "optional": true
+    }
+  },
+  "start_node": "greeting",
+  "node": {
+    "greeting": {
+      "node_desc": "问候",
+      "node_type": "intent",
+      "node_action": null,
+      "node_prompt": "请使用繁体中文输出。与用户打招呼，告知用户你是香港保险公司富卫FWD的保费及保单价值计算助手，支援「盈聚‧天下壽險計劃」，并询问对方是否需要计算保费及保单价值，并告知用户你将收集用户的基本信息与保险产品的有关信息来获取保费及保单价值。"
+    },
+    "info_gather": {
+      "node_desc": "保费及保单价值计算信息收集",
+      "node_type": "form",
+      "slot_needed": ["planCode", "planName", "dateOfBirth", "gender", "currency", "notionalAmount", "premiumTerm", "needWithdrawal", "fromTerm", "toTerm", "withdrawalAmount"],
+      "node_action": null,
+      "node_prompt": "!!你需要收集以下信息来完成填槽：%slot_config%\n当前这些槽位的信息：%slot_info%\nNone表示该槽位尚无信息。请针对还未收集到的信息进行提问以补全所有信息。注意，对于有候选值的实体，实体信息识别结果一定在候选值的范围中，如果识别到的实体不在这个范围内，请引导用户重新填入该值。"
+    },
+    "get_illustration": {
+      "node_desc": "保费及保单价值信息展示",
+      "node_type": "intent",
+      "node_action": [
+        {
+          "action_name": "generate_illustration_response",
+          "execute_times": false,
+          "action_prompt": "!!你是香港保险公司富卫FWD的保费及保单价值计算助手，以下是一个调用保费计算API的响应内容:\n%api_response%\n请为用户展示两部分内容：\n 1. 用户已提供信息：保费计算的基本信息为%slot_config%\n当前已经收集到了计算保费所需要的相关实体信息：%slot_info%。请将相关实体信息以友好的方式展示给用户（不要以json形式），请使用繁体中文输出，不要输出实体信息中为None或者null的值，注意涉及到生日的信息仅输出年和月即可。\n2. 保费及保单价值信息：请使用繁体中文输出，如果响应内容为保费及保单价值信息数据，请以Markdown表格形式（每条数据为一行，按照原数据的列名，不要翻译成中文）告知用户全面的保费及保单价值信息，但不要输出为响应内容中的None或者null值；如果响应内容表示调用失败，请使用繁体中文输出，根据响应内容告知用户保费计算失败原因。注意不要在告知内容中包含'API调用'等类似表述。\n最后和用户确认已输入信息是否还需要进行修改。"
+        }
+      ],
+      "node_prompt": ""
+    },
+    "info_modify": {
+      "node_desc": "保费计算信息修改",
+      "node_type": "intent",
+      "node_action": null,
+      "node_prompt": "!!当前已经收集到了计算保费所需要的相关实体信息：%slot_info%。请将相关实体信息以友好的方式展示给用户（不要以json形式），请使用繁体中文输出，不要输出实体信息中为None或者null的值，注意涉及到生日的信息仅输出年和月即可，并和用户确认这些信息是否还需要进行修改。"
+    },
+    "end": {
+      "node_desc": "结束",
+      "node_type": "end",
+      "node_action": null,
+      "node_prompt": "请向用户表示抱歉，想用户进行友好告别。"
+    },
+    "complete": {
+      "node_desc": "完成",
+      "node_type": "end",
+      "node_action": null,
+      "node_prompt": "你是香港保险公司富卫FWD的保费计算助手，并且已经完成了保费及保单价值计算任务，请礼貌地向用户道别，并告知用户期待他下次有需要保费计算时可以再进行提问。"
+    }
+  },
+  "flow": [
+    {
+      "start_node": "greeting",
+      "end_node": "end",
+      "flow_info": "no_need_calculate",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "greeting",
+      "end_node": "info_gather",
+      "flow_info": "need_calculate",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "info_gather",
+      "end_node": "get_illustration",
+      "flow_info": "ner_full",
+      "flow_type": "form"
+    },
+    {
+      "start_node": "get_illustration",
+      "end_node": "get_illustration",
+      "flow_info": "need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "get_illustration",
+      "end_node": "info_modify",
+      "flow_info": "chitchat",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "info_modify",
+      "end_node": "get_illustration",
+      "flow_info": "need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "info_modify",
+      "end_node": "get_illustration",
+      "flow_info": "no_need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "get_illustration",
+      "end_node": "complete",
+      "flow_info": "no_need_change",
+      "flow_type": "intent"
+    }
+  ]
+}

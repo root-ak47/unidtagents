@@ -1,0 +1,137 @@
+{
+  "scene": "meeting_reserve",
+  "scene_title": "会议室预定",
+  "global_intent": ["chitchat"],
+  "system_info": {
+    "authority": null
+  },
+  "intent_info": {
+    "chitchat": {
+      "desc": "闲聊，当前语句与讨论主题无关。如：问好，提出与当前讨论主题无关的问题等。"
+    },
+    "need_reserve": {
+      "desc": "需要预定，表示需要预定会议室"
+    },
+    "no_need_reserve": {
+      "desc": "不需要预定，表示不需要预定会议室"
+    },
+    "need_change": {
+      "desc": "需要修改，表示用户需要修改预订信息或已提出修改内容"
+    },
+    "no_need_change": {
+      "desc": "不需要修改，表示用户不需要修改任何信息或对信息进行了确认"
+    }
+  },
+  "slot_info": {
+    "meeting_room": {
+      "name": "会议室名字",
+      "dtype": "str",
+      "options": ["数学之家", "杭州分公司玻璃房会议室", "会议室1", "会议室2", "大会议室", "小会议室"],
+      "example": "xxx",
+      "optional": false
+    },
+    "meeting_time": {
+      "name": "会议时间",
+      "dtype": "str",
+      "options": null,
+      "example": "xxxx年xx月xx日xx时xx分",
+      "optional": false
+    },
+    "meeting_people": {
+      "name": "会议人员",
+      "dtype": "list",
+      "options": null,
+      "example": "[张三, 李四, 王五]",
+      "optional": false
+    }
+  },
+  "start_node": "greeting",
+  "node": {
+    "greeting": {
+      "node_desc": "问候",
+      "node_type": "intent",
+      "node_action": [
+        {
+          "action_name": "get_authority",
+          "execute_times": 1
+        }
+      ],
+      "node_prompt": "与用户打招呼，告知用户你是一个会议室预定助手，并询问对方是否需要进行会议室预定"
+    },
+    "identity_check": {
+      "node_desc": "身份认证",
+      "node_type": "system",
+      "node_action": null,
+      "node_prompt": "询问用户是否拥有会议室预定的权限。"
+    },
+    "meeting_info_gather": {
+      "node_desc": "会议信息收集",
+      "node_type": "form",
+      "slot_needed": ["meeting_room", "meeting_time", "meeting_people"],
+      "node_action": null,
+      "node_prompt": "你需要收集以下信息来完成填槽：%slot_config%\n当前这些槽位的信息：%slot_info%\nNone表示该槽位尚无信息。请针对还未收集到的信息进行提问以补全所有信息。"
+    },
+    "meeting_info_modify": {
+      "node_desc": "会议信息修改",
+      "node_type": "intent",
+      "node_action": null,
+      "node_prompt": "当前已经收集到了预定会议室所需要的相关实体信息：%slot_info%。请和用户确认这些信息，询问用户是否确认这些信息。"
+    },
+    "end": {
+      "node_desc": "结束",
+      "node_type": "end",
+      "node_action": null,
+      "node_prompt": "请向用户表示抱歉，原因是用户的权限不足，请用户联系IT人员开通会议室预定权限。"
+    },
+    "complete": {
+      "node_desc": "完成",
+      "node_type": "end",
+      "node_action": null,
+      "node_prompt": "告知用户会议室已预订完成，友好地结束对话。"
+    }
+  },
+  "flow": [
+    {
+      "start_node": "greeting",
+      "end_node": "identity_check",
+      "flow_info": "need_reserve",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "greeting",
+      "end_node": "end",
+      "flow_info": "no_need_reserve",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "identity_check",
+      "end_node": "meeting_info_gather",
+      "flow_info": "%authority% == True",
+      "flow_type": "system"
+    },
+    {
+      "start_node": "identity_check",
+      "end_node": "end",
+      "flow_info": "%authority% != True",
+      "flow_type": "system"
+    },
+    {
+      "start_node": "meeting_info_gather",
+      "end_node": "meeting_info_modify",
+      "flow_info": "ner_full",
+      "flow_type": "form"
+    },
+    {
+      "start_node": "meeting_info_modify",
+      "end_node": "meeting_info_gather",
+      "flow_info": "need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "meeting_info_modify",
+      "end_node": "complete",
+      "flow_info": "no_need_change",
+      "flow_type": "intent"
+    }
+  ]
+}

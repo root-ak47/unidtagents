@@ -1,0 +1,35 @@
+{
+    "location": "HK",
+    "env": "U104",
+    "timestamp": 1697788420,
+    "lang": "EN",
+    "requestData": {
+        "agentCode": "27941",
+        "channel": "TA",
+        "insured": {
+            "dateOfBirth": "1984-10-01",
+            "gender": "M",
+            "smoker": true,
+            "occupation": "AV-AV01",
+            "residentCountry": "HK",
+            "hasLocalIdCard": true
+        },
+        "plan": {
+            "productId": "VPRIMES",
+            "planCode": "HVS8",
+            "classes": {
+                "classlevel1": "STA", // or "SUP"
+                "classlevel2": "0"
+            },
+            "campaignCode": "",
+            "premiumTerm": null,
+            "policyTerm": null,
+            "renewalTerm": null,
+            "currency": "HKD",
+            "sumInsured": null,
+            "premium": null,
+            "paymentTypeCode": "REGULAR",
+            "paymentFrequency": "MONTHLY"
+        }
+    }
+}

@@ -1,0 +1,16 @@
+FROM unidt-agent:base-zhcn101425
+
+ENV LANG C.UTF-8
+
+WORKDIR /unidt_agent
+COPY . /unidt_agent/
+
+RUN mkdir -p /unidt_agent/log && chmod 777 /unidt_agent/log
+RUN mkdir -p /unidt_agent/tmp && chmod 777 /unidt_agent/tmp
+
+#RUN apt-get update && apt-get install -y vim
+#RUN pip3 install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+
+EXPOSE 8000
+
+ENTRYPOINT ["python3", "main_server.py"]

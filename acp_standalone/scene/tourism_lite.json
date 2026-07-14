@@ -1,0 +1,119 @@
+{
+  "scene": "tourism_lite",
+  "scene_title": "给用户未来的寄语",
+  "global_intent": ["chitchat"],
+  "system_info": {},
+  "intent_info": {
+    "chitchat": {
+      "desc": "闲聊，当前语句与讨论主题无关。如：问好，提出与当前讨论主题无关的问题等"
+    },
+    "accept": {
+      "desc": "需要未来的寄语，包括用户提供了以下信息：%slot_config%"
+    },
+    "decline": {
+      "desc": "不需要未来的寄语"
+    },
+    "need_change": {
+      "desc": "需要修改，表示用户需要修改个人信息或已提出修改内容"
+    },
+    "no_need_change": {
+      "desc": "不需要修改，表示用户不需要修改任何信息或对信息进行了确认。包括：'没有了'等话术"
+    }
+  },
+  "slot_info": {
+    "age": {
+      "name": "年龄",
+      "dtype": "str",
+      "options": null,
+      "example": "28岁",
+      "optional": false
+    },
+    "job": {
+      "name": "职业",
+      "dtype": "str",
+      "options": null,
+      "example": "老师",
+      "optional": false
+    },
+    "gender": {
+      "name": "性别",
+      "dtype": "str",
+      "options": ["男性", "女性"],
+      "example": "女性",
+      "optional": false
+    },
+    "dream": {
+      "name": "梦想",
+      "dtype": "str",
+      "options": null,
+      "example": "我想财富自由",
+      "optional": false
+    }
+  },
+  "start_node": "greeting",
+  "node": {
+    "greeting": {
+      "node_desc": "问候",
+      "node_type": "intent",
+      "node_action": null,
+      "node_prompt": "与用户打招呼，告知用户你是一个时光机，可以生成一段来自未来的寄语，并询问是否可以收集一些对方的基本信息，基本信息包括%slot_config%"
+    },
+    "user_info_gather": {
+      "node_desc": "用户信息收集",
+      "node_type": "form",
+      "slot_needed": ["age", "job", "gender", "dream"],
+      "node_action": null,
+      "node_prompt": "你需要收集以下信息来完成填槽：%slot_config%\n当前这些槽位的信息：%slot_info%\nNone表示该槽位尚无信息。请针对还未收集到的信息进行提问以补全所有信息。"
+    },
+    "user_info_modify": {
+      "node_desc": "用户信息修改",
+      "node_type": "intent",
+      "node_action": null,
+      "node_prompt": "当前已经收集到了用户的相关实体信息：%slot_info%。请和用户确认这些信息是否还需要进行修改。"
+    },
+    "end": {
+      "node_desc": "结束",
+      "node_type": "end",
+      "node_action": null,
+      "node_prompt": "请向用户表示抱歉，并告知用户希望他下次有需要未来的寄语时可以再进行提问。"
+    },
+    "complete": {
+      "node_desc": "完成",
+      "node_type": "end",
+      "node_action": null,
+      "node_prompt": "你是一个时光机，请为根据以下用户基本信息为该用户生成一段10年后的寄语，寄语不超过30字，寄语形式需要与名人名言类似，如：一个人能承担多大的责任,就能取得多大的成功，主题需要包括鼓励、担当、责任心等：%slot_info%"
+    }
+  },
+  "flow": [
+    {
+      "start_node": "greeting",
+      "end_node": "user_info_gather",
+      "flow_info": "accept",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "greeting",
+      "end_node": "end",
+      "flow_info": "decline",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "user_info_gather",
+      "end_node": "user_info_modify",
+      "flow_info": "ner_full",
+      "flow_type": "form"
+    },
+    {
+      "start_node": "user_info_modify",
+      "end_node": "user_info_gather",
+      "flow_info": "need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "user_info_modify",
+      "end_node": "complete",
+      "flow_info": "no_need_change",
+      "flow_type": "intent"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+	"pid": "MFA2",
+	"quotation": {
+		"proposers": [
+			{
+				"dob": "1989-05-18T12:00:00Z",
+				"gender": "M",
+				"residentCountry": "HK",
+				"occupation": "AV-AV01",
+				"smoker": "N"
+			}
+		],
+		"agent": {
+			"agentId": "22832000"
+		},
+		"insured": {
+			"relationship": "SELF",
+			"gender": "M",
+			"smoker": "N",
+			"hasLocalIdCard": true,
+			"residentCountry": "HK",
+			"dob": "1983-05-18T12:00:00Z",
+			"occupation": "AV-AV01",
+			"fullName": ""
+		},
+		"basicInfo": {
+			"proposeDT": "2024-04-15T09:05:30.756Z",
+			"paymentMode": "A",
+			"backDate": null,
+			"currency": "USD"
+		},
+
+		"channel": "TA",
+		"pid": "MFA2",
+		"plans": [
+			{
+				"pid": "MFA2",
+				"premiumTerm": 5,
+				"calcBy": "notionalAmount",
+				"notionalAmount": 1000000
+			}
+		],
+		"alterations": {
+			"withdrawalInput": [
+				{
+					"inflationRate": 3,
+					"fromTerm": 10,
+					"toTerm": 15,
+					"amount": 5000
+				}
+			]
+		},
+		"policyOptions": {
+			"pdaOption": "N"
+		},
+		"summary": {
+			"autoAttached": true
+		}
+	},
+	"currentUser": {
+		"channel": "TA"
+	}
+}

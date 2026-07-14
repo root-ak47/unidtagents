@@ -1,0 +1,235 @@
+{
+  "scene": "get_premium",
+  "scene_title": "保险保费计算",
+  "global_intent": ["chitchat"],
+  "system_info": {
+    "calculate_succeed": null
+  },
+  "intent_info": {
+    "chitchat": {
+      "desc": "闲聊，当前语句与讨论主题无关。如：问好，提出与当前讨论主题无关的问题等。"
+    },
+    "need_calculate": {
+      "desc": "需要计算保费，用户提问话术表示肯定，表示需要计算保费，如：'好的'，'好'，'可以', '是的', '是'等；或是直接提供了保费计算的相关信息，如选择了保险计划名，提供了保险产品信息，提供了用户信息（如年龄、性别、吸烟情况、居住情况、身份情况）等。"
+    },
+    "no_need_calculate": {
+      "desc": "不需要计算保费，表示不需要计算保费"
+    },
+    "need_change": {
+      "desc": "需要修改，表示用户需要修改已提供的信息，如：'是'，'需要'，'是的'等，或已提出修改内容(或用户话术中提供与当前已收集槽位信息中不同的槽位值)"
+    },
+    "no_need_change": {
+      "desc": "不需要修改，表示用户不需要修改任何信息或对信息进行了确认，如'否'等"
+    }
+  },
+  "slot_info": {
+    "dateOfBirth": {
+      "name": "出生日期",
+      "dtype": "str",
+      "options": null,
+      "example": "1994-10-15",
+      "optional": false
+    },
+    "gender": {
+      "name": "性别",
+      "dtype": "str",
+      "options": ["M", "F"],
+      "example": "F",
+      "optional": false
+    },
+    "smoker": {
+      "name": "是否吸烟",
+      "dtype": "str",
+      "options": ["yes", "no"],
+      "example": "no",
+      "optional": false
+    },
+    "isMainland": {
+      "name": "是否中国内地居住",
+      "dtype": "str",
+      "options": ["yes", "no"],
+      "example": "no",
+      "optional": false
+    },
+    "hasLocalIdCard": {
+      "name": "是否使用HKID",
+      "dtype": "str",
+      "options": ["yes", "no"],
+      "example": "no",
+      "optional": false
+    },
+    "planCode": {
+      "name": "保险计划代码",
+      "dtype": "str",
+      "options": null,
+      "example": "HAA1",
+      "optional": true
+    },
+    "planName": {
+      "name": "保险计划名",
+      "dtype": "str",
+      "options": ["尊衛您（寰譽版）醫療計劃", "危疾應援保(升級版)"],
+      "example": "尊衛您（寰譽版）醫療計劃",
+      "optional": false
+    },
+    "classlevel1": {
+      "name": "保障级别",
+      "dtype": "str",
+      "options": ["STA", "SUP"],
+      "example": "STA",
+      "optional": false
+    },
+    "classlevel2": {
+      "name": "自付费等级",
+      "dtype": "str",
+      "options": ["0", "16000", "25000", "50000", "100000", "250000"],
+      "example": "25000",
+      "optional": false
+    },
+    "paymentFrequency": {
+      "name": "缴费频率",
+      "dtype": "str",
+      "options": ["ANNUAL", "MONTHLY"],
+      "example": "ANNUAL",
+      "optional": false
+    },
+    "supportAfterConfine": {
+      "name": "需要每月收入支持福利",
+      "dtype": "str",
+      "options": ["yes", "no"],
+      "example": "no",
+      "optional": true
+    },
+    "premium": {
+      "name": "保费",
+      "dtype": "str",
+      "options": null,
+      "example": "20000",
+      "optional": true
+    },
+    "premiumTerm": {
+      "name": "保费期限",
+      "dtype": "str",
+      "options": ["10", "15", "20", "25", "30"],
+      "example": "10",
+      "optional": true
+    },
+    "sumInsured": {
+      "name": "投保额数目",
+      "dtype": "str",
+      "options": null,
+      "example": "100000",
+      "optional": true
+    },
+    "notionalAmount": {
+      "name": "名义金额",
+      "dtype": "str",
+      "options": null,
+      "example": "80000",
+      "optional": true
+    },
+    "calcBy": {
+      "name": "计算依据",
+      "dtype": "str",
+      "options": ["premium", "sumAssured", "notionalAmount"],
+      "example": "premium",
+      "optional": true
+    }
+  },
+  "start_node": "greeting",
+  "node": {
+    "greeting": {
+      "node_desc": "问候",
+      "node_type": "intent",
+      "node_action": null,
+      "node_prompt": "请使用繁体中文输出。与用户打招呼，告知用户你是香港保险公司富卫FWD的保费计算助手，支援「尊衛您(寰譽版)醫療計劃」和「危疾應援保(升級版)」，并询问对方是否需要计算保费，并告知用户你将收集用户的基本信息与保险产品的有关信息来获取毛保费和净保费。"
+    },
+    "info_gather": {
+      "node_desc": "保费计算信息收集",
+      "node_type": "form",
+      "slot_needed": ["planName", "dateOfBirth", "gender", "isMainland", "hasLocalIdCard", "classlevel1", "classlevel2", "paymentFrequency", "premiumTerm", "sumInsured"],
+      "node_action": null,
+      "node_prompt": "!!你需要收集以下信息来完成填槽：%slot_config%\n当前这些槽位的信息：%slot_info%\nNone表示该槽位尚无信息。请针对还未收集到的信息进行提问以补全所有信息。注意，对于有候选值的实体，实体信息识别结果一定在候选值的范围中，如果识别到的实体不在这个范围内，请引导用户重新填入该值。"
+    },
+    "get_premium": {
+      "node_desc": "保费信息展示",
+      "node_type": "intent",
+      "node_action": [
+        {
+          "action_name": "generate_premium_response",
+          "execute_times": false,
+          "action_prompt": "!!你是香港保险公司富卫FWD的保费计算助手，以下是一个调用保费计算API的响应内容:\n%api_response%\n请为用户展示两部分内容：\n 1. 用户已提供信息：保费计算的基本信息为%slot_config%\n当前已经收集到了计算保费所需要的相关实体信息：%slot_info%。请将相关实体信息以友好的方式展示给用户（不要以json形式），请使用繁体中文输出，不要输出实体信息中为None或者null的值，注意涉及到生日的信息仅输出年和月即可。\n2. 保费信息：如果响应内容表示调用成功，请使用繁体中文输出，请告知用户全面的保费信息，但不要输出为响应内容中的None或者null值；如果响应内容表示调用失败，请使用繁体中文输出，根据响应内容告知用户保费计算失败原因。注意不要在告知内容中包含'API调用'等类似表述。\n最后和用户确认已输入信息是否还需要进行修改。"
+        }
+      ],
+      "node_prompt": ""
+    },
+    "info_modify": {
+      "node_desc": "保费计算信息修改",
+      "node_type": "intent",
+      "node_action": null,
+      "node_prompt": "!!当前已经收集到了计算保费所需要的相关实体信息：%slot_info%。请将相关实体信息以友好的方式展示给用户（不要以json形式），请使用繁体中文输出，不要输出实体信息中为None或者null的值，注意涉及到生日的信息仅输出年和月即可，并和用户确认这些信息是否还需要进行修改。"
+    },
+    "end": {
+      "node_desc": "结束",
+      "node_type": "end",
+      "node_action": null,
+      "node_prompt": "请向用户表示抱歉，想用户进行友好告别。"
+    },
+    "complete": {
+      "node_desc": "完成",
+      "node_type": "end",
+      "node_action": null,
+      "node_prompt": "你是香港保险公司富卫FWD的保费计算助手，并且已经完成了保费计算任务，请礼貌地向用户道别，并告知用户期待他下次有需要保费计算时可以再进行提问。"
+    }
+  },
+  "flow": [
+    {
+      "start_node": "greeting",
+      "end_node": "end",
+      "flow_info": "no_need_calculate",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "greeting",
+      "end_node": "info_gather",
+      "flow_info": "need_calculate",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "info_gather",
+      "end_node": "get_premium",
+      "flow_info": "ner_full",
+      "flow_type": "form"
+    },
+    {
+      "start_node": "get_premium",
+      "end_node": "get_premium",
+      "flow_info": "need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "get_premium",
+      "end_node": "info_modify",
+      "flow_info": "chitchat",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "info_modify",
+      "end_node": "get_premium",
+      "flow_info": "need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "info_modify",
+      "end_node": "get_premium",
+      "flow_info": "no_need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "get_premium",
+      "end_node": "complete",
+      "flow_info": "no_need_change",
+      "flow_type": "intent"
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+body {
+  background-color: #EEF4FF;
+  justify-items: center;
+}
+.gift-container {
+  background-color: #EEF4FF;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-radius: 22px;
+  width: 100%;
+  max-width: 522px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.gift-row {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  width: 100%;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+
+.gift-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: #FFFFFF;
+  border: 1px solid rgba(55, 79, 150, 0.1);
+  border-radius: 8px;
+  width: 156px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.gift-image-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 176px;
+  position: relative;
+  width: 100%;
+}
+
+.gift-image {
+  width: 156px;
+  height: 176px;
+  border-radius: 6.4px 6.4px 0 0;
+  object-fit: cover;
+}
+
+.gift-name {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  padding: 2px 12px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.28) 38.94%, rgba(0, 0, 0, 0.68) 100%);
+  box-sizing: border-box;
+}
+
+.gift-name span {
+  font-family: 'PingFang SC';
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.4em;
+  color: #FFFFFF;
+}
+
+.gift-info {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.gift-price {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.gift-stock {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.price-symbol, .stock-label {
+  font-family: 'PingFang SC';
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.4em;
+  color: #86899E;
+}
+
+.price-value, .stock-value {
+  font-family: 'PingFang SC';
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.4em;
+  color: #333656;
+}

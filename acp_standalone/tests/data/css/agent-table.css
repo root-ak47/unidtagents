@@ -1,0 +1,177 @@
+/* 全局变量 */
+:root {
+  --border-color: rgba(55, 79, 150, 0.1);
+  --text-color: #333656;
+  --highlight-text-color: #3469E3;
+  --non-text-color: #3469E300;
+  --cell-bg-color: #E8ECF6D0;
+  /* --empty-cell-color: #D2D8E8; */
+  --frame-border-color: rgba(224, 233, 254, 0.51);
+  --outside-border-radius: 20px;
+  --default-height: 37px;
+  --meeting-cell-moved-height: 6px;
+  --data-frame-width: 768px;
+}
+
+body {
+  background-color: #F7FAFF;
+  justify-items: center;
+}
+/* 表格基础样式 */
+.dataframe {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: #F7FAFF;
+  border: 2px solid var(--frame-border-color);
+  border-radius: var(--outside-border-radius);
+  padding: 4px;
+  min-width: var(--data-frame-width);
+}
+
+.dataframe thead tr {
+  border-radius: var(--outside-border-radius) var(--outside-border-radius) 0 0 ;
+
+}
+/* 表头样式 */
+.dataframe thead th {
+  padding: 8px 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-color);
+  text-align: center;
+  border: none;
+  border-bottom: 1px solid var(--border-color);
+}
+
+/* 单元格基础样式 */
+.dataframe td, .dataframe th {
+  padding: 0 12px;
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: center;
+  border: none;
+  border-bottom: 1px solid var(--border-color);
+}
+
+/* 时间列样式 */
+.dataframe tbody th {
+  font-weight: 500;
+  color: var(--text-color);
+  padding: 0 10px;
+}
+
+/* 会议室列样式 */
+.dataframe tbody td {
+  font-weight: 500;
+  height: 37px;
+  position: relative;
+  padding: 0 10px;
+}
+.dataframe tbody td img {
+  margin : 5px;
+  margin-bottom: 0;
+}
+
+
+/* 空闲单元格 */
+.dataframe td:empty {
+  background-color: var(--empty-cell-color);
+  border:none;
+  border-bottom: 1px solid var(--border-color);
+}
+
+/* 响应式布局 */
+@media screen and (max-width: 768px) {
+  .dataframe {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}
+
+/* 通用会议单元格样式 */
+.meeting-start,
+.meeting-center,
+.meeting-end,
+.meeting-single {
+  position: absolute;
+  width: 80%;
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  background-color: var(--cell-bg-color);
+} 
+
+.meeting-center,
+.meeting-end {
+
+  /* 防止换行并在溢出时显示省略号 */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+} 
+
+
+/* 预订开始单元格 */
+.meeting-start {
+  /* 底部不固定，允许向下扩展 */
+  top: var(--meeting-cell-moved-height);
+  min-height: calc(var(--default-height) - var(--meeting-cell-moved-height));
+
+  /* 保持水平居中和宽度 */
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+
+  border-radius: 8px 8px 0 0;
+  color: var(--highlight-text-color);
+  /* 允许文本溢出 */
+  overflow: visible;
+  white-space: wrap;
+  z-index: 1;
+  padding: 5px;
+}
+
+/* 预订中间单元格 */
+.meeting-center {
+  top: 0;
+  bottom: 0;
+  color: var(--cell-bg-color);
+  margin: 0;
+}
+
+/* 预订结束单元格 */
+.meeting-end {
+
+  top: 0;
+  padding-bottom: var(--meeting-cell-moved-height);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  border-radius: 0 0 8px 8px;
+  color: var(--cell-bg-color);
+}
+
+/* 单格预订单元格 */
+.meeting-single {
+  position: absolute;
+  top: var(--meeting-cell-moved-height);
+  height: auto;
+  width: 80%;
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--cell-bg-color);
+  color: var(--highlight-text-color);
+  border-radius: 8px;
+  /* 根据容器宽度动态缩放字体大小 */
+  font-size: clamp(8px, 2.5vw, 15px);
+  /* 溢出省略号 */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 2px 0;
+}

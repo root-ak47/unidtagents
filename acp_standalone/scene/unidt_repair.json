@@ -1,0 +1,166 @@
+{
+  "scene": "unidt_repair",
+  "scene_title": "华院报修助手",
+  "global_intent": ["chitchat"],
+  "system_info": {
+    "authority": null,
+    "is_valid": false
+  },
+  "intent_info": {
+    "chitchat": {
+      "desc": "闲聊，当前语句与讨论主题无关。如：问好，提出与当前讨论主题无关的问题等。"
+    },
+    "need_repair": {
+      "desc": "需要报修，或直接提出了报修需求，或直接提出了某些东西的异常，如：“冰箱坏了”，“饮水机坏了”，“打印机坏了”，“厕所坏了”，“大屏不亮了”，“微波炉被偷了”等。"
+    },
+    "quit": {
+      "desc": "表示不需要报修。"
+    },
+    "need_change": {
+      "desc": "需要修改报修信息，需要对当前提出的报修信息进行修改。"
+    },
+    "no_need_change": {
+      "desc": "不需要修改报修信息，不需要对当前提出的报修信息进行修改，或是提出了确认。"
+    },
+    "need_repair_other": {
+      "desc": "需要再发起其他报修：如：\n1.以下示例：\nbot: '...请问您是否需要发起新的报修申请？', user: '好的'/'可以' \n2. 提出了新的报修信息。\n注意：请根据当前对话信息dialogue，与need_change意图进行区分，bot提出“请问您是否需要发起新的报修申请”等类似话术才会触发need_repair_other意图。"
+    }
+  },
+  "slot_info": {
+    "item_list": {
+      "name": "报修物品列表",
+      "dtype": "list",
+      "options": null,
+      "example": "['厕所', '冰箱', '饮水机', '空调', '微波炉']",
+      "optional": false
+    },
+    "is_valid": {
+      "name": "报修物品是否有效",
+      "dtype": "str",
+      "options": null,
+      "example": "True",
+      "optional": true
+    },
+    "remark": {
+     "name": "报修事由",
+     "dtype": "str",
+     "options": null,
+     "example": "23楼餐区的饮水机坏了",
+     "optional": false
+  }
+  },
+  "start_node": "greeting",
+  "node": {
+    "greeting": {
+      "node_desc": "问候",
+      "node_type": "intent",
+      "node_action": null,
+      "node_prompt": "与用户打招呼，告知用户你是华院报修助手，并询问用户是否需要发起报修"
+    },
+    "repair_info_gather": {
+      "node_desc": "报修申请信息收集",
+      "node_type": "form",
+      "slot_needed": ["item_list", "remark", "is_valid"],
+      "node_action": [
+        {
+          "action_name": "generate_repair_info_gather_response",
+          "execute_times": false,
+          "action_prompt": ""
+        }
+      ],
+      "node_prompt": ""
+    },
+    "repair_info_confirm": {
+      "node_desc": "报修信息确认",
+      "node_type": "intent",
+      "node_action": [
+        {
+          "action_name": "generate_repair_confirm_response",
+          "execute_times": false,
+          "action_prompt": ""
+        }
+      ],
+      "node_prompt": ""
+    },
+    "repair": {
+      "node_desc": "报修提交",
+      "node_type": "intent",
+      "node_action": [
+        {
+          "action_name": "generate_repair_response",
+          "execute_times": false,
+          "action_prompt": "你是华院计算的报修助手，%repair_prompt%"
+        }
+      ],
+      "node_prompt": ""
+    },
+    "end": {
+      "node_desc": "结束",
+      "node_type": "end",
+      "node_action": null,
+      "node_prompt": "请告知用户报修流程结束，友好地结束对话。"
+    },
+    "complete": {
+      "node_desc": "完成",
+      "node_type": "end",
+      "node_action": null,
+      "node_prompt": "请告知用户报修流程结束，友好地结束对话。"
+    }
+  },
+  "flow": [
+    {
+      "start_node": "greeting",
+      "end_node": "repair_info_gather",
+      "flow_info": "need_repair",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "repair_info_gather",
+      "end_node": "repair_info_confirm",
+      "flow_info": "ner_full",
+      "flow_type": "system"
+    },
+    {
+      "start_node": "repair_info_confirm",
+      "end_node": "repair_info_confirm",
+      "flow_info": "need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "repair_info_confirm",
+      "end_node": "repair",
+      "flow_info": "no_need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "repair_info_confirm",
+      "end_node": "repair_info_gather",
+      "flow_info": "need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "repair",
+      "end_node": "repair_info_gather",
+      "flow_info": "need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "repair",
+      "end_node": "end",
+      "flow_info": "no_need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "repair",
+      "end_node": "complete",
+      "flow_info": "quit",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "repair",
+      "end_node": "repair_info_gather",
+      "flow_info": "need_repair_other",
+      "flow_type": "intent"
+    }
+  ]
+}

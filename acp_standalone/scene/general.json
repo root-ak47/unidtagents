@@ -1,0 +1,71 @@
+{
+  "scene": "general",
+  "scene_title": "通用",
+  "global_intent": ["chitchat"],
+  "system_info": {},
+  "intent_info": {
+    "chitchat": {
+      "desc": "闲聊，当前语句与讨论主题无关。如：问好，提出与当前讨论主题无关的问题等。"
+    },
+    "meeting_reserve": {
+      "desc": "用户表示需要预定会议室"
+    },
+    "tourism_task": {
+      "desc": "用户表示需要未来寄语生成"
+    },
+    "leave_request": {
+      "desc": "用户表示需要请假"
+    }
+  },
+  "slot_info": {},
+  "start_node": "chitchat",
+  "node": {
+    "chitchat": {
+      "node_desc": "闲聊",
+      "node_type": "intent",
+      "node_action": null,
+      "node_prompt": "请根据当前对话内容dialogue生成合适的回答，当dialogue为空时请告诉用户：我是一个多轮对话助手，可以与我进行聊天"
+    },
+    "enter_meeting_reserve": {
+      "node_desc": "切换至会议室预定场景",
+      "node_type": "scene",
+      "node_action": null,
+      "node_prompt": "",
+      "scene_entered": "meeting_reserve"
+    },
+    "enter_tourism": {
+      "node_desc": "切换至给用户未来的寄语场景",
+      "node_type": "scene",
+      "node_action": null,
+      "node_prompt": "",
+      "scene_entered": "tourism"
+    },
+    "enter_leave": {
+      "node_desc": "切换至请假场景",
+      "node_type": "scene",
+      "node_action": null,
+      "node_prompt": "",
+      "scene_entered": "leave"
+    }
+  },
+  "flow": [
+    {
+      "start_node": "chitchat",
+      "end_node": "enter_meeting_reserve",
+      "flow_info": "meeting_reserve",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "chitchat",
+      "end_node": "enter_tourism",
+      "flow_info": "tourism_task",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "chitchat",
+      "end_node": "enter_leave",
+      "flow_info": "leave_request",
+      "flow_type": "intent"
+    }
+  ]
+}

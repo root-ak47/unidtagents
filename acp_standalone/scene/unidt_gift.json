@@ -1,0 +1,290 @@
+{
+  "scene": "unidt_gift",
+  "scene_title": "华院礼品领取",
+  "global_intent": ["chitchat"],
+  "system_info": {
+    "authority": null,
+    "is_valid": false
+  },
+  "intent_info": {
+    "chitchat": {
+      "desc": "闲聊，当前语句与讨论主题无关。如：问好，提出与当前讨论主题无关的问题等。"
+    },
+    "need_get_gift": {
+      "desc": "需要领取礼品，表示需要领取礼品。"
+    },
+    "query_gift_stock": {
+      "desc": "需要查询礼品的库存，表示需要查询礼品的库存，或者询问礼品信息，如”哪些礼品是...“。"
+    },
+    "query_gift_record": {
+      "desc": "需要查询礼品申领记录，需要查询礼品领取信息，如“我这个月领取过哪些礼品”，注意不是“我还能领哪些礼品”。"
+    },
+    "quit": {
+      "desc": "不需要领取礼品也不需要修改礼品领取信息。"
+    },
+    "need_change": {
+      "desc": "需要修改礼品申领信息：1. 表示用户需要修改已提供的信息，如：'是'，'需要'，'是的'等，\n2. 或已提出修改内容，包括以下情形：\na. 用户话术中提供与现有礼品领取信息中不同的礼品领取信息\nb.提出信息包含展示内容的序号与修改后的内容（可能有多项）。\n注意：请根据当前对话信息dialogue，与need_get_other意图进行区分，bot提出“礼品领取信息是否需要修改”等类似话术才会触发need_change意图。"
+    },
+    "no_need_change": {
+      "desc": "不需要修改，表示用户不需要修改任何信息或对信息进行了确认。"
+    },
+    "need_get_other": {
+      "desc": "需要再领取其他礼品：如：\n1.以下示例：\nbot: '...请问您是否需要再领取其他礼品？', user: '好的'/'可以' \n2. 提出了新的礼品领取信息。\n注意：请根据当前对话信息dialogue，与need_change意图进行区分，bot提出“请问你是否需要再申领其他礼品？”等类似话术才会触发need_get_other意图。"
+    }
+  },
+  "slot_info": {
+    "gift_name_list": {
+      "name": "礼品名称列表",
+      "dtype": "list",
+      "options": null,
+      "example": "['红酒', '笔记本', '钢笔', '台历']",
+      "optional": false
+    },
+    "gift_number_list": {
+      "name": "礼品数量列表",
+      "dtype": "list",
+      "options": null,
+      "example": "[1, 0, 3, 5]",
+      "optional": false
+    },
+    "is_valid": {
+      "name": "礼品名称是否都有其对应的数量",
+      "dtype": "str",
+      "options": null,
+      "example": "True",
+      "optional": true
+    },
+    "price_max": {
+      "name": "礼品最大单价/礼品单价上限",
+      "dtype": "str",
+      "options": null,
+      "example": "99999",
+      "optional": true
+    },
+    "price_min": {
+      "name": "礼品最小单价/礼品单价下限",
+      "dtype": "str",
+      "options": null,
+      "example": "0",
+      "optional": true
+    },
+    "stock_min": {
+      "name": "礼品库存最小库存/库存下限",
+      "dtype": "str",
+      "options": null,
+      "example": "0",
+      "optional": true
+    },
+    "record_start_date": {
+      "name": "礼品申领记录查询开始时间",
+      "dtype": "str",
+      "options": null,
+      "example": "2025-04-01",
+      "optional": true
+    }
+  },
+  "start_node": "greeting",
+  "node": {
+    "greeting": {
+      "node_desc": "问候",
+      "node_type": "intent",
+      "node_action": [
+        {
+          "action_name": "generate_gift_init_response",
+          "execute_times": false,
+          "action_prompt": "与用户打招呼，告知用户你是华院计算礼品领取助手，并严格按照如下话术询问用户是否需要或者查询礼品库存信息（注意序号）：\n1. 领取礼品\n2. 查询礼品库存，\n3. 查询礼品申领记录\n并且请注意礼品信息的初始化结果：%init_res%，如果初始化结果异常，请告知用户，如果初始化结果正常，不要输出任何信息。"
+        }
+      ],
+      "node_prompt": ""
+    },
+    "gift_record_query": {
+      "node_desc": "礼品申领记录查询",
+      "node_type": "intent",
+      "node_action": [
+        {
+          "action_name": "generate_gift_query_response",
+          "execute_times": false,
+          "action_prompt": "以下是一个礼品申领记录查询api返回的结果：\n%api_res%\n请输出以下几部分信息：\n1. 如果响应内容为正常数据，请将这些礼品申领预定记录每条按数字编号（1. 2. 3.）分点向用户展示，并在展示之前根据用户提问说明“您的申领记录如下...”；如果响应内容异常(注意异常不包括申领记录为空的情况)，请向用户反馈。\n2.向用户展示当前已经收集到的礼品申领信息：\n%slot_info%\n请将相关实体信息以友好的方式按照Markdown格式（不需要加粗）分点展示给用户，并将每项礼品进行编号（不要以json形式）\n注意如果申领信息中的礼品名称列表与数量列表为空，则不要输出该部分内容。\n 3.询问用户是否要申领礼品。"
+        }
+      ],
+      "node_prompt": ""
+    },
+    "gift_info_gather": {
+      "node_desc": "礼品信息收集",
+      "node_type": "form",
+      "slot_needed": ["gift_name_list", "gift_number_list", "is_valid"],
+      "node_action": [
+        {
+          "action_name": "generate_gift_info_response",
+          "execute_times": false,
+          "action_prompt": "你需要收集以下信息来完成礼品预定信息收集：%slot_config%\n当前这些槽位的信息：%slot_info%\n。请注意判断gift_number_list中的内容，当前还没有提供礼品数量信息的礼品为:%gift_to_ask%，\n请按照指令生成以下几部分答复：\n1. 引导用户提供还未提供礼品数量的礼品数量信息，按照“您xx（礼品名称）礼品需要多少件？”这样的话术引导，如果用户还未提供任何礼品名称，则询问“您需要申领哪些礼品？” \na. 礼品名称一定在候选值的范围中，候选范围为：%gift_options%，并遵从以下规则：%gift_rules%。\nb. 进行提问时不要引导分别用户提供礼品名字与礼品数量的列表，直接提供礼品名字和对应的数量即可，不要过多举例提示用户。"
+        }
+      ],
+      "node_prompt": ""
+    },
+    "gift_stock_query": {
+      "node_desc": "礼品库存查询",
+      "node_type": "intent",
+      "node_action": [
+        {
+          "action_name": "generate_gift_stock_response",
+          "execute_times": false,
+          "action_prompt": "请为用户提供以下几部分信息：\n1. 礼品库存信息：现有的礼品库存信息的API响应内容：\n%stock_res%\n如果响应内容为正常图片url，按以下话术提示用户，如：“根据您要查询的礼品价值与库存范围，目前的礼品信息为...”，并请严格按照Markdown内嵌图片形式，即![](图片url)形式告知用户现有的礼品库存信息；如果响应内容表示调用失败，请告知失败原因。注意不要在告知内容中包含'API调用'等类似表述。\n2.向用户展示当前已经收集到的礼品申领信息：\n%slot_info%\n请将相关实体信息以友好的方式按照Markdown格式（不需要加粗）分点展示给用户，并将每项礼品进行编号（不要以json形式）\n注意如果申领信息中的礼品名称列表与数量列表为空，则不要输出该部分内容。\n 3.询问用户是否要申领礼品。"
+        }
+      ],
+      "node_prompt": ""
+    },
+    "gift_info_modify": {
+      "node_desc": "礼品领取修改",
+      "node_type": "intent",
+      "node_action": [
+        {
+          "action_name": "generate_gift_modify_response",
+          "execute_times": false,
+          "action_prompt": ""
+        }
+      ],
+      "node_prompt": ""
+    },
+    "get_gift": {
+      "node_desc": "礼品领取提交",
+      "node_type": "intent",
+      "node_action": [
+        {
+          "action_name": "generate_get_gift_response",
+          "execute_times": false,
+          "action_prompt": "你是华院计算的礼品领取助手，%gift_prompt%"
+        }
+      ],
+      "node_prompt": ""
+    },
+    "end": {
+      "node_desc": "结束",
+      "node_type": "end",
+      "node_action": null,
+      "node_prompt": "你是一个礼品申领助手，请向用户表示抱歉，并向用户友好道别。"
+    },
+    "complete": {
+      "node_desc": "完成",
+      "node_type": "end",
+      "node_action": null,
+      "node_prompt": "请告知用户礼品领取流程结束，友好地结束对话。"
+    }
+  },
+  "flow": [
+    {
+      "start_node": "greeting",
+      "end_node": "gift_info_gather",
+      "flow_info": "need_get_gift",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "greeting",
+      "end_node": "gift_stock_query",
+      "flow_info": "query_gift_stock",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "greeting",
+      "end_node": "gift_record_query",
+      "flow_info": "query_gift_record",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "gift_record_query",
+      "end_node": "gift_info_gather",
+      "flow_info": "need_get_gift",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "gift_record_query",
+      "end_node": "gift_stock_query",
+      "flow_info": "query_gift_stock",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "gift_record_query",
+      "end_node": "end",
+      "flow_info": "quit",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "gift_stock_query",
+      "end_node": "gift_info_gather",
+      "flow_info": "need_get_gift",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "gift_stock_query",
+      "end_node": "gift_record_query",
+      "flow_info": "query_gift_record",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "gift_stock_query",
+      "end_node": "end",
+      "flow_info": "quit",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "gift_info_gather",
+      "end_node": "gift_info_modify",
+      "flow_info": "ner_full",
+      "flow_type": "system"
+    },
+    {
+      "start_node": "gift_info_modify",
+      "end_node": "get_gift",
+      "flow_info": "no_need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "gift_info_modify",
+      "end_node": "gift_info_gather",
+      "flow_info": "need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "gift_info_modify",
+      "end_node": "gift_record_query",
+      "flow_info": "query_gift_record",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "get_gift",
+      "end_node": "gift_info_gather",
+      "flow_info": "need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "get_gift",
+      "end_node": "end",
+      "flow_info": "no_need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "get_gift",
+      "end_node": "gift_record_query",
+      "flow_info": "query_gift_record",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "get_gift",
+      "end_node": "complete",
+      "flow_info": "quit",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "get_gift",
+      "end_node": "gift_info_gather",
+      "flow_info": "need_get_other",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "get_gift",
+      "end_node": "gift_stock_query",
+      "flow_info": "query_gift_stock",
+      "flow_type": "intent"
+    }
+  ]
+}

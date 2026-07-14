@@ -1,0 +1,137 @@
+{
+  "scene": "leave",
+  "scene_title": "请假",
+  "global_intent": ["chitchat"],
+  "system_info": {
+    "vacation_remaining": null
+  },
+  "intent_info": {
+    "chitchat": {
+      "desc": "闲聊，当前语句与讨论主题无关。如：问好，提出与当前讨论主题无关的问题等。"
+    },
+    "need_leave": {
+      "desc": "需要请假，表示需要请假"
+    },
+    "no_need_leave": {
+      "desc": "不需要请假，表示不需要请假"
+    },
+    "need_change": {
+      "desc": "需要修改，表示用户需要修改请假信息或已提出修改内容"
+    },
+    "no_need_change": {
+      "desc": "不需要修改，表示用户不需要修改任何信息或对信息进行了确认"
+    }
+  },
+  "slot_info": {
+    "leave_type": {
+      "name": "假期类型",
+      "dtype": "str",
+      "options": ["调休", "事假", "病假", "婚假", "丧假", "产假"],
+      "example": "xxx",
+      "optional": false
+    },
+    "start_time": {
+      "name": "请假开始时间",
+      "dtype": "str",
+      "options": null,
+      "example": "xxxx年xx月xx日xx时xx分",
+      "optional": false
+    },
+    "end_time": {
+      "name": "请假结束时间",
+      "dtype": "str",
+      "options": null,
+      "example": "xxxx年xx月xx日xx时xx分",
+      "optional": false
+    }
+  },
+  "start_node": "greeting",
+  "node": {
+    "greeting": {
+      "node_desc": "问候",
+      "node_type": "intent",
+      "node_action": [
+        {
+          "action_name": "get_vacation_remaining",
+          "execute_times": 1
+        }
+      ],
+      "node_prompt": "与用户打招呼，告知用户你是一个请假助手，并询问对方是否需要请假，同时根据以下信息告知用户假期剩余天数：%slot_info%"
+    },
+    "remaining_check": {
+      "node_desc": "假期剩余天数确认",
+      "node_type": "system",
+      "node_action": null,
+      "node_prompt": "根据以下信息告知用户假期剩余天数：%slot_info%"
+    },
+    "leave_info_gather": {
+      "node_desc": "请假信息收集",
+      "node_type": "form",
+      "slot_needed": ["leave_type", "start_time", "end_time"],
+      "node_action": null,
+      "node_prompt": "你需要收集以下信息来完成填槽：%slot_config%\n当前这些槽位的信息：%slot_info%\nNone表示该槽位尚无信息。请针对还未收集到的信息进行提问以补全所有信息。"
+    },
+    "leave_info_modify": {
+      "node_desc": "请假信息修改",
+      "node_type": "intent",
+      "node_action": null,
+      "node_prompt": "当前已经收集到了请假所需要的相关实体信息：%slot_info%。请和用户确认这些信息是否还需要进行修改。"
+    },
+    "end": {
+      "node_desc": "结束",
+      "node_type": "end",
+      "node_action": null,
+      "node_prompt": "请向用户表示抱歉，原因是用户的假期剩余天数不足，请用户联系行政部门人员确认。"
+    },
+    "complete": {
+      "node_desc": "完成",
+      "node_type": "end",
+      "node_action": null,
+      "node_prompt": "当前用户所提交的请假信息已经收集完成：%slot_info%。请根据这些信息计算用户的请假天数，并重新计算假期剩余天数。同时将请假信息和请假天数返回给用户，告知用户请假已完成，友好地结束对话。"
+    }
+  },
+  "flow": [
+    {
+      "start_node": "greeting",
+      "end_node": "remaining_check",
+      "flow_info": "need_leave",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "greeting",
+      "end_node": "end",
+      "flow_info": "no_need_leave",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "remaining_check",
+      "end_node": "leave_info_gather",
+      "flow_info": "%vacation_remaining% == True",
+      "flow_type": "system"
+    },
+    {
+      "start_node": "remaining_check",
+      "end_node": "end",
+      "flow_info": "%vacation_remaining% != True",
+      "flow_type": "system"
+    },
+    {
+      "start_node": "leave_info_gather",
+      "end_node": "leave_info_modify",
+      "flow_info": "ner_full",
+      "flow_type": "form"
+    },
+    {
+      "start_node": "leave_info_modify",
+      "end_node": "leave_info_gather",
+      "flow_info": "need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "leave_info_modify",
+      "end_node": "complete",
+      "flow_info": "no_need_change",
+      "flow_type": "intent"
+    }
+  ]
+}

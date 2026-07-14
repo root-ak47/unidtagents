@@ -1,0 +1,181 @@
+{
+  "scene": "unidt_card",
+  "scene_title": "华院名片生成助手",
+  "global_intent": ["chitchat"],
+  "system_info": {
+    "authority": null,
+    "is_valid": false
+  },
+  "intent_info": {
+    "chitchat": {
+      "desc": "闲聊，当前语句与讨论主题无关。如：问好，提出与当前讨论主题无关的问题等。"
+    },
+    "need_card": {
+      "desc": "需要名片生成，需要获取名片"
+    },
+    "quit": {
+      "desc": "表示不需要生成名片。"
+    },
+    "need_change": {
+      "desc": "需要修改名片信息，需要对当前提出的名片信息进行修改。"
+    },
+    "no_need_change": {
+      "desc": "不需要名片信息，不需要对当前提出的名片信息进行修改，或是提出了确认。"
+    },
+    "need_get_other": {
+      "desc": "需要再次获取名片：如：\n1.以下示例：\nbot: '...请问您是否需要再次获取名片？', user: '好的'/'可以'"
+    }
+  },
+  "slot_info": {
+    "name_zh": {
+      "name": "中文名",
+      "dtype": "str",
+      "options": null,
+      "example": "夏天",
+      "optional": false
+    },
+    "name_en": {
+      "name": "英文名",
+      "dtype": "str",
+      "options": null,
+      "example": "Tian Xia",
+      "optional": false
+    },
+    "job_title_zh": {
+      "name": "职位中文名",
+      "dtype": "str",
+      "options": null,
+      "example": "算法工程师",
+      "optional": false
+    },
+    "job_title_en": {
+      "name": "职位英文名",
+      "dtype": "str",
+      "options": null,
+      "example": "Algorithm Engineer",
+      "optional": false
+    },
+    "tel": {
+     "name": "电话",
+     "dtype": "str",
+     "options": null,
+     "example": "13600000000",
+     "optional": false
+    },
+    "email": {
+      "name": "邮箱",
+      "dtype": "str",
+      "options": null,
+      "example": "tian.xia@unidt.com",
+      "optional": false
+    }
+  },
+  "start_node": "greeting",
+  "node": {
+    "greeting": {
+      "node_desc": "问候",
+      "node_type": "intent",
+      "node_action": null,
+      "node_prompt": "与用户打招呼，告知用户你是华院名片生成助手，并询问用户是否需要生成名片"
+    },
+    "card_info_gather": {
+      "node_desc": "名片信息收集",
+      "node_type": "form",
+      "slot_needed": ["name_zh", "name_en", "job_title_zh", "job_title_en", "tel", "email"],
+      "node_action": null,
+      "node_prompt": ""
+    },
+    "card_info_confirm": {
+      "node_desc": "名片信息确认",
+      "node_type": "intent",
+      "node_action": [
+        {
+          "action_name": "generate_card_confirm_response",
+          "execute_times": false,
+          "action_prompt": ""
+        }
+      ],
+      "node_prompt": ""
+    },
+    "submit": {
+      "node_desc": "名片生成提交",
+      "node_type": "intent",
+      "node_action": [
+        {
+          "action_name": "generate_card_generation_response",
+          "execute_times": false,
+          "action_prompt": "你是华院计算的名片生成助手，%card_prompt%"
+        }
+      ],
+      "node_prompt": ""
+    },
+    "end": {
+      "node_desc": "结束",
+      "node_type": "end",
+      "node_action": null,
+      "node_prompt": "请告知用户名片生成流程结束，友好地结束对话。"
+    },
+    "complete": {
+      "node_desc": "完成",
+      "node_type": "end",
+      "node_action": null,
+      "node_prompt": "请告知用户名片生成流程结束，友好地结束对话。"
+    }
+  },
+  "flow": [
+    {
+      "start_node": "greeting",
+      "end_node": "card_info_gather",
+      "flow_info": "need_card",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "card_info_gather",
+      "end_node": "card_info_confirm",
+      "flow_info": "ner_full",
+      "flow_type": "system"
+    },
+    {
+      "start_node": "card_info_confirm",
+      "end_node": "card_info_confirm",
+      "flow_info": "need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "card_info_confirm",
+      "end_node": "submit",
+      "flow_info": "no_need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "card_info_confirm",
+      "end_node": "card_info_gather",
+      "flow_info": "need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "submit",
+      "end_node": "card_info_gather",
+      "flow_info": "need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "submit",
+      "end_node": "end",
+      "flow_info": "no_need_change",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "submit",
+      "end_node": "complete",
+      "flow_info": "quit",
+      "flow_type": "intent"
+    },
+    {
+      "start_node": "submit",
+      "end_node": "card_info_gather",
+      "flow_info": "need_get_other",
+      "flow_type": "intent"
+    }
+  ]
+}
